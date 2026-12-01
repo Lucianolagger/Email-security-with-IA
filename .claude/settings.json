@@ -1,0 +1,44 @@
+{
+  "env": {
+    "npm_config_min_release_age": "7",
+    "pnpm_config_minimum_release_age": "10080",
+    "UV_EXCLUDE_NEWER": "7 days"
+  },
+  "permissions": {
+    "ask": [
+      "Bash(*min-release-age*)",
+      "Bash(*minimum-release-age*)",
+      "Bash(*min_release_age*)",
+      "Bash(*minimum_release_age*)",
+      "Bash(*MIN_RELEASE_AGE*)",
+      "Bash(*ReleaseAge*)",
+      "Bash(*exclude-newer*)",
+      "Bash(*EXCLUDE_NEWER*)"
+    ]
+  },
+  "hooks": {
+    "PreSkillShellCommand": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/hooks/skill-shell-guard.py\"; if [ ! -f \"$f\" ]; then f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/skill-shell-guard.py\"; [ \"$(python3 -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],\"rb\").read()).hexdigest())' \"$f\" 2>/dev/null)\" = \"ce1bc158d325cef3bcc359013d3f9398f0c3469b7c1de8493e1b970a2f8efa12\" ] || { echo \"skill-shell-guard: no script in ~/.claude/hooks and the project copy is missing or modified, so the command was blocked.\" >&2; exit 2; }; fi; python3 \"$f\"",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/secret-scanner.py"
+          }
+        ]
+      }
+    ]
+  }
+}
